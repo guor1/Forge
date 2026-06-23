@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forge — 开发者工具箱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ========== CSS Variables ========== */
+:root {
+  --sidebar-width: 220px;
+  --header-height: 48px;
+  --content-max-width: 960px;
+  --content-padding: 32px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --transition-fast: 150ms ease;
+  --transition-normal: 200ms ease;
+  --transition-smooth: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+}
+
+[data-theme="dark"] {
+  --bg-primary: #0F0F12;
+  --bg-secondary: #16161A;
+  --bg-elevated: #1E1E24;
+  --bg-hover: #232329;
+  --border: #2A2A32;
+  --border-hover: #3D3D47;
+  --border-active: #4A4A55;
+  --text-primary: #EDEDEF;
+  --text-secondary: #8B8B94;
+  --text-tertiary: #56565E;
+  --accent: #6E56CF;
+  --accent-hover: #7C66DC;
+  --accent-subtle: rgba(110, 86, 207, 0.1);
+  --accent-text: #B4A2F5;
+  --success: #30A46C;
+  --success-subtle: rgba(48, 164, 108, 0.1);
+  --warning: #F5A623;
+  --error: #E5484D;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+  --code-bg: #1A1A20;
+  --code-keyword: #C792EA;
+  --code-string: #A5E075;
+  --code-number: #F78C6C;
+  --code-key: #89DDFF;
+  --code-null: #FF5370;
+  --scrollbar-thumb: #2A2A32;
+  --scrollbar-hover: #3D3D47;
+}
+
+[data-theme="light"] {
+  --bg-primary: #FAFAFA;
+  --bg-secondary: #FFFFFF;
+  --bg-elevated: #F3F3F5;
+  --bg-hover: #EBEBEF;
+  --border: #E2E2E7;
+  --border-hover: #D0D0D8;
+  --border-active: #B8B8C2;
+  --text-primary: #1A1A1F;
+  --text-secondary: #6F6F78;
+  --text-tertiary: #9D9DA5;
+  --accent: #6E56CF;
+  --accent-hover: #5B43B8;
+  --accent-subtle: rgba(110, 86, 207, 0.08);
+  --accent-text: #6E56CF;
+  --success: #30A46C;
+  --success-subtle: rgba(48, 164, 108, 0.08);
+  --warning: #D97706;
+  --error: #DC2626;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+  --code-bg: #F5F5F7;
+  --code-keyword: #8B5CF6;
+  --code-string: #16A34A;
+  --code-number: #EA580C;
+  --code-key: #0891B2;
+  --code-null: #DC2626;
+  --scrollbar-thumb: #D0D0D8;
+  --scrollbar-hover: #B8B8C2;
+}
+
+/* ========== Reset & Base ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background var(--transition-normal), color var(--transition-normal);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
+
+/* ========== Layout ========== */
+.app {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ========== Sidebar ========== */
+.sidebar {
+  width: var(--sidebar-width);
+  height: 100vh;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: border-color var(--transition-fast);
+}
+</style>
+<style>
+/* ========== Sidebar continued ========== */
+.sidebar-header {
+  padding: 16px 16px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-logo {
+  width: 28px;
+  height: 28px;
+  background: var(--accent);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-logo svg { width: 16px; height: 16px; fill: white; }
+
+.sidebar-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.sidebar-search {
+  margin: 0 12px 12px;
+  position: relative;
+}
+
+.sidebar-search input {
+  width: 100%;
+  padding: 8px 12px 8px 32px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: var(--font-display);
+  outline: none;
+  transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.sidebar-search input::placeholder { color: var(--text-tertiary); }
+.sidebar-search input:focus { border-color: var(--accent); background: var(--bg-hover); }
+
+.sidebar-search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-tertiary);
+  width: 14px;
+  height: 14px;
+}
+
+.sidebar-search-hint {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--text-tertiary);
+  background: var(--bg-primary);
+  padding: 2px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 8px;
+}
+
+.sidebar-section {
+  margin-bottom: 16px;
+}
+
+.sidebar-section-title {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-tertiary);
+  padding: 8px 12px 6px;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--transition-fast), color var(--transition-fast);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+  user-select: none;
+}
+
+.sidebar-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.sidebar-item.active { background: var(--accent-subtle); color: var(--accent-text); }
+.sidebar-item.active .sidebar-item-icon { color: var(--accent-text); }
+
+.sidebar-item-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+  transition: color var(--transition-fast);
+}
+
+.sidebar-item:hover .sidebar-item-icon { color: var(--text-secondary); }
+
+.sidebar-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-tertiary);
+  display: flex;
+  justify-content: space-between;
+}
+</style>
+<style>
+/* ========== Main Area ========== */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--bg-primary);
+}
+
+.header {
+  height: var(--header-height);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  flex-shrink: 0;
+}
+
+.header-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.header-breadcrumb .crumb-sep { color: var(--text-tertiary); }
+.header-breadcrumb .crumb-current { color: var(--text-primary); font-weight: 500; }
+
+.header-actions { display: flex; align-items: center; gap: 8px; }
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--border); }
+.icon-btn svg { width: 16px; height: 16px; }
+
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--content-padding);
+}
+
+.content-inner {
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+
+/* Tool page transition */
+.tool-page { display: none; }
+.tool-page.active {
+  display: block;
+  animation: fadeInUp var(--transition-normal) ease-out;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.tool-header { margin-bottom: 24px; }
+.tool-title {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+.tool-desc { font-size: 14px; color: var(--text-secondary); }
+
+/* ========== Common controls ========== */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.toolbar-spacer { flex: 1; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--font-display);
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  transition: all var(--transition-fast);
+}
+.btn:hover { border-color: var(--border-hover); background: var(--bg-hover); }
+.btn:active { transform: scale(0.97); }
+.btn svg { width: 14px; height: 14px; }
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+.btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+.btn-ghost { background: transparent; border-color: transparent; color: var(--text-secondary); }
+.btn-ghost:hover { background: var(--bg-hover); color: var(--text-primary); border-color: transparent; }
+
+/* Segmented control */
+.segmented {
+  display: inline-flex;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+}
+.segmented button {
+  padding: 5px 14px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--font-display);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.segmented button.active { background: var(--bg-secondary); color: var(--text-primary); box-shadow: var(--shadow-sm); }
+
+/* Card */
+.card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.panel-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Textarea / code area */
+.code-area {
+  width: 100%;
+  min-height: 200px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  resize: vertical;
+  outline: none;
+  transition: border-color var(--transition-fast);
+  white-space: pre;
+  overflow: auto;
+  tab-size: 2;
+}
+.code-area:focus { border-color: var(--accent); }
+.code-area::placeholder { color: var(--text-tertiary); }
+
+.code-display {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow: auto;
+  min-height: 200px;
+  position: relative;
+}
+.code-display pre { white-space: pre; }
+
+/* Syntax highlight */
+.tok-key { color: var(--code-key); }
+.tok-string { color: var(--code-string); }
+.tok-number { color: var(--code-number); }
+.tok-keyword { color: var(--code-keyword); }
+.tok-null { color: var(--code-null); }
+.tok-punct { color: var(--text-secondary); }
+
+/* Two-column io grid */
+.io-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.copy-btn:hover { color: var(--text-primary); border-color: var(--border-hover); }
+.copy-btn.copied { color: var(--success); border-color: var(--success); background: var(--success-subtle); }
+.copy-btn svg { width: 13px; height: 13px; }
+
+/* Config panel (generator) */
+.gen-grid {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.config-panel { padding: 18px; }
+.config-row { margin-bottom: 16px; }
+.config-row label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 7px;
+  color: var(--text-primary);
+}
+.config-row select, .config-row input[type="number"], .config-row input[type="text"] {
+  width: 100%;
+  padding: 7px 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-family: var(--font-display);
+  outline: none;
+  transition: border-color var(--transition-fast);
+}
+.config-row select:focus, .config-row input:focus { border-color: var(--accent); }
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 4px 0;
+}
+.checkbox-row input { accent-color: var(--accent); width: 15px; height: 15px; }
+
+.result-list { padding: 8px; min-height: 280px; }
+.result-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast);
+}
+.result-item:hover { background: var(--bg-hover); }
+.result-item .copy-btn { opacity: 0; transition: opacity var(--transition-fast); }
+.result-item:hover .copy-btn { opacity: 1; }
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+  color: var(--text-tertiary);
+  gap: 12px;
+}
+.empty-state svg { width: 40px; height: 40px; opacity: 0.5; }
+
+.stat-bar {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  margin-top: 8px;
+}
+.stat-bar .stat-ok { color: var(--success); }
+
+@media (max-width: 860px) {
+  .io-grid, .gen-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ========== Sidebar ========== -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      </div>
+      <span class="sidebar-title">Forge</span>
+    </div>
+
+    <div class="sidebar-search">
+      <svg class="sidebar-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" placeholder="搜索工具..." id="searchInput">
+      <span class="sidebar-search-hint">⌘K</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">★ 收藏</div>
+        <div class="sidebar-item" data-tool="json">
+          <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14M5 12h14M5 16h10"/></svg>
+          <span>JSON 格式化</span>
+        </div>
+        <div class="sidebar-item" data-tool="timestamp">
+          <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>时间戳转换</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">编码转换</div>
+        <div class="sidebar-item" data-tool="hash">
+          <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>
+          <span>MD5 / SHA 哈希</span>
+        </div>
+        <div class="sidebar-item active" data-tool="base64">
+          <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 8-4 4 4 4M17 8l4 4-4 4M14 4l-4 16"/></svg>
+          <span>Base64 编解码</span>
+        </div>
+        <div class="sidebar-item" data-tool="url">
+          <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+          <span>URL 编解码</span>
+        </div>
+        <div class="sidebar-item" data-tool="jwt">
+          <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>JWT 解析</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">生成器</div>
+        <div class="sidebar-item" data-tool="uuid">
+          <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/></svg>
+          <span>UUID 生成器</span>
+        </div>
+        <div class="sidebar-item" data-tool="qrcode">
+          <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 21v.01M21 14v.01M14 21v.01"/></svg>
+          <span>二维码工具</span>
+        </div>
+        <div class="sidebar-item" data-tool="password">
+          <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></svg>
+          <span>密码生成器</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">格式化</div>
+        <div class="sidebar-item" data-tool="json">
+          <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14M5 12h14M5 16h10"/></svg>
+          <span>JSON 格式化</span>
+        </div>
+        <div class="sidebar-item" data-tool="sql">
+          <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>
+          <span>SQL 格式化</span>
+        </div>
+        <div class="sidebar-item" data-tool="xml">
+          <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 8-4 4 4 4M15 8l4 4-4 4"/></svg>
+          <span>XML 格式化</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">编辑器 · 文本</div>
+        <div class="sidebar-item" data-tool="markdown">
+          <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15V9l3 3 3-3v6M17 9v6M17 15l-1.5-1.5M17 15l1.5-1.5"/></svg>
+          <span>Markdown 编辑器</span>
+        </div>
+        <div class="sidebar-item" data-tool="regex">
+          <svg class="sidebar-item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3v10M12.5 6l9 4M21.5 6l-9 4M4 21a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
+          <span>正则测试器</span>
+        </div>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span>Forge v1.0</span>
+      <span>13 工具</span>
+    </div>
+  </aside>
+
+  <!-- ========== Main ========== -->
+  <main class="main">
+    <div class="header">
+      <div class="header-breadcrumb">
+        <span id="crumbCategory">编码转换</span>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current" id="crumbTool">Base64 编解码</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="favBtn" title="收藏">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </button>
+        <button class="icon-btn" id="themeBtn" title="切换主题">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="content-inner">
+        <!-- ===== Base64 (default active) ===== -->
+        <section class="tool-page active" data-page="base64">
+          <div class="tool-header">
+            <h1 class="tool-title">Base64 编解码</h1>
+            <p class="tool-desc">编码或解码 Base64 字符串，输入即时转换。</p>
+          </div>
+
+          <div class="toolbar">
+            <div class="segmented" id="b64mode">
+              <button class="active" data-mode="encode">编码 Encode</button>
+              <button data-mode="decode">解码 Decode</button>
+            </div>
+            <div class="toolbar-spacer"></div>
+            <button class="btn btn-ghost" onclick="document.getElementById('b64in').value='';document.getElementById('b64out').textContent='';">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+              清空
+            </button>
+          </div>
+
+          <div class="io-grid">
+            <div>
+              <div class="panel-label">输入</div>
+              <textarea class="code-area" id="b64in" placeholder="输入要编码的文本…">Hello, Forge 工具箱 👋</textarea>
+            </div>
+            <div>
+              <div class="panel-label">
+                输出
+                <button class="copy-btn" data-copy="b64out">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                  复制
+                </button>
+              </div>
+              <div class="code-display"><pre id="b64out">SGVsbG8sIERldktpdCDlt6XlhbfnrrEg8J+Riw==</pre></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== JSON Formatter ===== -->
+        <section class="tool-page" data-page="json">
+          <div class="tool-header">
+            <h1 class="tool-title">JSON 格式化</h1>
+            <p class="tool-desc">美化、压缩、校验 JSON，支持语法高亮。</p>
+          </div>
+
+          <div class="toolbar">
+            <button class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h12M3 17h18"/></svg>
+              格式化
+            </button>
+            <button class="btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3M8 3H5a2 2 0 0 0-2 2v3"/></svg>
+              压缩
+            </button>
+            <button class="btn btn-ghost">校验</button>
+            <div class="toolbar-spacer"></div>
+            <div class="segmented">
+              <button class="active">2 空格</button>
+              <button>4 空格</button>
+              <button>Tab</button>
+            </div>
+            <button class="copy-btn" data-copy="jsonout" style="margin-left:8px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+              复制
+            </button>
+          </div>
+
+          <div class="code-display"><pre id="jsonout"><span class="tok-punct">{</span>
+  <span class="tok-key">"name"</span><span class="tok-punct">:</span> <span class="tok-string">"Forge"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"version"</span><span class="tok-punct">:</span> <span class="tok-string">"1.0.0"</span><span class="tok-punct">,</span>
+  <span class="tok-key">"private"</span><span class="tok-punct">:</span> <span class="tok-keyword">true</span><span class="tok-punct">,</span>
+  <span class="tok-key">"tools"</span><span class="tok-punct">:</span> <span class="tok-number">13</span><span class="tok-punct">,</span>
+  <span class="tok-key">"categories"</span><span class="tok-punct">:</span> <span class="tok-punct">[</span>
+    <span class="tok-string">"encode"</span><span class="tok-punct">,</span> <span class="tok-string">"generate"</span><span class="tok-punct">,</span> <span class="tok-string">"format"</span>
+  <span class="tok-punct">]</span><span class="tok-punct">,</span>
+  <span class="tok-key">"author"</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+    <span class="tok-key">"name"</span><span class="tok-punct">:</span> <span class="tok-string">"you"</span><span class="tok-punct">,</span>
+    <span class="tok-key">"email"</span><span class="tok-punct">:</span> <span class="tok-null">null</span>
+  <span class="tok-punct">}</span>
+<span class="tok-punct">}</span></pre></div>
+          <div class="stat-bar">
+            <span class="stat-ok">✓ 有效的 JSON</span>
+            <span>12 行</span>
+            <span>248 字符</span>
+            <span>7 个键</span>
+          </div>
+        </section>
+
+        <!-- ===== UUID Generator ===== -->
+        <section class="tool-page" data-page="uuid">
+          <div class="tool-header">
+            <h1 class="tool-title">UUID 生成器</h1>
+            <p class="tool-desc">批量生成 UUID，支持多版本与格式选项。</p>
+          </div>
+
+          <div class="gen-grid">
+            <div class="card config-panel">
+              <div class="config-row">
+                <label>版本</label>
+                <select>
+                  <option>v4 (随机)</option>
+                  <option>v1 (时间戳)</option>
+                  <option>v7 (时间排序)</option>
+                  <option>NIL (全零)</option>
+                </select>
+              </div>
+              <div class="config-row">
+                <label>生成数量</label>
+                <input type="number" value="5" min="1" max="100">
+              </div>
+              <div class="config-row">
+                <label>格式选项</label>
+                <label class="checkbox-row"><input type="checkbox"> 大写字母</label>
+                <label class="checkbox-row"><input type="checkbox"> 移除连字符</label>
+                <label class="checkbox-row"><input type="checkbox"> 添加大括号 {}</label>
+              </div>
+              <button class="btn btn-primary" style="width:100%; justify-content:center;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+                生成
+              </button>
+            </div>
+
+            <div class="card">
+              <div class="result-list">
+                <div class="result-item"><span>3f7a9c2e-1b4d-4e8f-9a6c-5d2e8f1a3b7c</span><button class="copy-btn" data-copy-text="3f7a9c2e-1b4d-4e8f-9a6c-5d2e8f1a3b7c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+                <div class="result-item"><span>8e1d4b6a-9f3c-42d7-b8e5-1a7c9d4f2e6b</span><button class="copy-btn" data-copy-text="8e1d4b6a-9f3c-42d7-b8e5-1a7c9d4f2e6b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+                <div class="result-item"><span>c4a8f2d1-7e9b-4a3c-8d6f-2b5e9c1a7f4d</span><button class="copy-btn" data-copy-text="c4a8f2d1-7e9b-4a3c-8d6f-2b5e9c1a7f4d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+                <div class="result-item"><span>1b9e7c3a-5d2f-48b6-a9c4-7e1d3f8b2a5c</span><button class="copy-btn" data-copy-text="1b9e7c3a-5d2f-48b6-a9c4-7e1d3f8b2a5c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+                <div class="result-item"><span>6d3f8a1c-2b7e-4f9d-8a5c-3e6b1d9f4a7e</span><button class="copy-btn" data-copy-text="6d3f8a1c-2b7e-4f9d-8a5c-3e6b1d9f4a7e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制</button></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== Placeholder for other tools ===== -->
+        <section class="tool-page" data-page="placeholder">
+          <div class="tool-header">
+            <h1 class="tool-title" id="phTitle">即将推出</h1>
+            <p class="tool-desc">此工具的界面将沿用相同的设计语言（输入→转换→输出 / 配置→生成 / 双栏编辑器）。</p>
+          </div>
+          <div class="card">
+            <div class="empty-state">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg>
+              <span>原型中暂以 Base64 / JSON / UUID 三个工具演示交互模式</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+(function() {
+  // ===== Tool navigation =====
+  const toolMeta = {
+    base64: { category: '编码转换', title: 'Base64 编解码' },
+    json:   { category: '格式化',   title: 'JSON 格式化' },
+    uuid:   { category: '生成器',   title: 'UUID 生成器' },
+    hash:   { category: '编码转换', title: 'MD5 / SHA 哈希' },
+    url:    { category: '编码转换', title: 'URL 编解码' },
+    jwt:    { category: '编码转换', title: 'JWT 解析' },
+    qrcode: { category: '生成器',   title: '二维码工具' },
+    password: { category: '生成器', title: '密码生成器' },
+    sql:    { category: '格式化',   title: 'SQL 格式化' },
+    xml:    { category: '格式化',   title: 'XML 格式化' },
+    markdown: { category: '编辑器', title: 'Markdown 编辑器' },
+    regex:  { category: '文本处理', title: '正则测试器' },
+    timestamp: { category: '转换器', title: '时间戳转换' },
+  };
+
+  const pages = document.querySelectorAll('.tool-page');
+  const items = document.querySelectorAll('.sidebar-item');
+  const crumbCategory = document.getElementById('crumbCategory');
+  const crumbTool = document.getElementById('crumbTool');
+
+  function switchTool(tool) {
+    const hasPage = document.querySelector(`[data-page="${tool}"]`);
+    items.forEach(item => item.classList.toggle('active', item.dataset.tool === tool));
+    pages.forEach(page => page.classList.remove('active'));
+
+    if (hasPage) {
+      hasPage.classList.add('active');
+    } else {
+      document.querySelector('[data-page="placeholder"]').classList.add('active');
+      document.getElementById('phTitle').textContent = (toolMeta[tool]?.title || tool) + '（即将实现）';
+    }
+
+    const meta = toolMeta[tool] || { category: '工具', title: tool };
+    crumbCategory.textContent = meta.category;
+    crumbTool.textContent = meta.title;
+  }
+
+  items.forEach(item => {
+    item.addEventListener('click', () => switchTool(item.dataset.tool));
+  });
+
+  // ===== Theme toggle =====
+  const themeBtn = document.getElementById('themeBtn');
+  const themeIcon = document.getElementById('themeIcon');
+  const sunPath = '<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>';
+  const moonPath = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>';
+
+  themeBtn.addEventListener('click', () => {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    themeIcon.innerHTML = isDark ? sunPath : moonPath;
+  });
+
+  // ===== Base64 live encode/decode =====
+  const b64in = document.getElementById('b64in');
+  const b64out = document.getElementById('b64out');
+  const b64modeEl = document.getElementById('b64mode');
+  let b64encoding = true;
+
+  b64modeEl.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      b64modeEl.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      b64encoding = btn.dataset.mode === 'encode';
+      convertBase64();
+    });
+  });
+
+  function convertBase64() {
+    const input = b64in.value;
+    if (!input) { b64out.textContent = ''; return; }
+    try {
+      if (b64encoding) {
+        b64out.textContent = btoa(unescape(encodeURIComponent(input)));
+      } else {
+        b64out.textContent = decodeURIComponent(escape(atob(input)));
+      }
+    } catch(e) {
+      b64out.textContent = '⚠️ 解码失败: 输入不是有效的 Base64 字符串';
+    }
+  }
+
+  let debounceTimer;
+  b64in.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(convertBase64, 150);
+  });
+
+  // ===== Copy buttons =====
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      let text = '';
+      if (btn.dataset.copyText) {
+        text = btn.dataset.copyText;
+      } else if (btn.dataset.copy) {
+        text = document.getElementById(btn.dataset.copy)?.textContent || '';
+      }
+      navigator.clipboard.writeText(text).then(() => {
+        btn.classList.add('copied');
+        const orig = btn.innerHTML;
+        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg> 已复制';
+        setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = orig; }, 1500);
+      });
+    });
+  });
+
+  // ===== Keyboard shortcut (Cmd/Ctrl + K) =====
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      document.getElementById('searchInput').focus();
+    }
+  });
+
+  // ===== Search filter =====
+  const searchInput = document.getElementById('searchInput');
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.toLowerCase();
+    items.forEach(item => {
+      const name = item.querySelector('span').textContent.toLowerCase();
+      item.style.display = (!q || name.includes(q)) ? 'flex' : 'none';
+    });
+  });
+})();
+</script>
+</body>
+</html>

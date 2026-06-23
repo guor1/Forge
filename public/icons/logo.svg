@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7C66DC"/>
+      <stop offset="100%" stop-color="#5B43B8"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded square background -->
+  <rect width="128" height="128" rx="28" fill="url(#bg-grad)"/>
+  <!-- Anvil icon (white) -->
+  <path d="M21 32 L107 32 L107 48 L80 48 L80 69 L96 75 L96 91 L32 91 L32 75 L48 69 L48 48 L21 48 Z" fill="white"/>
+</svg>

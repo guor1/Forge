@@ -1,0 +1,37 @@
+{
+  "name": "forge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0",
+    "codemirror": "^6.0.1",
+    "@codemirror/lang-json": "^6.0.1",
+    "@codemirror/lang-sql": "^6.8.0",
+    "@codemirror/theme-one-dark": "^6.1.2",
+    "sql-formatter": "^15.4.2",
+    "qr-code-styling": "^1.9.2",
+    "jsqr": "^1.4.0",
+    "marked": "^15.0.4",
+    "js-md5": "^0.8.3",
+    "js-sha256": "^0.11.0",
+    "md-editor-v3": "^5.5.2",
+    "highlight.js": "^11.11.1",
+    "cronstrue": "^2.50.0",
+    "cron-parser": "^4.9.0"
+  },
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^2.0.0-beta.27",
+    "@types/chrome": "^0.0.287",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vue-tsc": "^2.2.0"
+  }
+}

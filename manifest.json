@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Forge - 开发者工具箱",
+  "version": "1.0.0",
+  "description": "集成 Base64、JSON、UUID、二维码、正则等多种开发小工具的浏览器扩展",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "action": {
+    "default_title": "打开 Forge 工具箱"
+  },
+  "background": {
+    "service_worker": "src/background.ts",
+    "type": "module"
+  },
+  "permissions": ["storage"],
+  "icons": {
+    "16": "public/icons/icon-16.png",
+    "48": "public/icons/icon-48.png",
+    "128": "public/icons/icon-128.png"
+  }
+}
