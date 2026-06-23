@@ -7,13 +7,15 @@ let loaded = false
 export function useFavorites() {
   const load = async () => {
     if (loaded) return
-    favorites.value = await storageGet<string[]>('devkit-favorites', [])
+    const stored = await storageGet<string[]>('devkit-favorites', [])
+    favorites.value = Array.isArray(stored) ? stored : []
     loaded = true
   }
 
   const isFavorite = (id: string) => favorites.value.includes(id)
 
   const toggleFavorite = async (id: string) => {
+    await load()
     if (isFavorite(id)) {
       favorites.value = favorites.value.filter((f) => f !== id)
     } else {

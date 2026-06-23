@@ -17,9 +17,13 @@ export async function storageGet<T>(key: string, fallback: T): Promise<T> {
 }
 
 export async function storageSet<T>(key: string, value: T): Promise<void> {
+  // 关键：Vue 的 ref/reactive 是 Proxy，直接传给 chrome.storage.local.set
+  // 会因结构化克隆失败抛 DataCloneError，导致写入静默失败。
+  // 先做一次 JSON 往返，转成纯对象再写。
+  const plain = JSON.parse(JSON.stringify(value))
   if (hasChromeStorage) {
-    await chrome.storage.local.set({ [key]: value })
+    await chrome.storage.local.set({ [key]: plain })
     return
   }
-  localStorage.setItem(key, JSON.stringify(value))
+  localStorage.setItem(key, JSON.stringify(plain))
 }
