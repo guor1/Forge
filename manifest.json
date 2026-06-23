@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "Forge - 开发者工具箱",
+  "name": "Forge - Developer Toolbox",
   "version": "1.0.0",
-  "description": "集成 Base64、JSON、UUID、二维码、正则等多种开发小工具的浏览器扩展",
+  "description": "A browser extension with 12+ developer utilities: Base64, JSON, UUID, QR code, regex, timestamp and more.",
   "chrome_url_overrides": {
     "newtab": "newtab.html"
   },
   "action": {
-    "default_title": "打开 Forge 工具箱"
+    "default_title": "Open Forge Toolbox"
   },
   "background": {
     "service_worker": "src/background.ts",

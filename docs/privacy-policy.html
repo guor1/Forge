@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Privacy Policy — Forge Developer Toolbox</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    max-width: 720px; margin: 0 auto; padding: 48px 24px;
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #1a1a2e; background: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { color: #e4e4e7; background: #16161a; }
+    th { background: #232329 !important; }
+    td, th { border-color: #333 !important; }
+  }
+  h1 { font-size: 28px; }
+  h2 { font-size: 20px; margin-top: 36px; }
+  .muted { color: #888; font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+  th, td { border: 1px solid #ddd; padding: 8px 12px; text-align: left; }
+  th { background: #f5f5f7; }
+  code { background: rgba(110,86,207,.12); padding: 2px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+  <h1>Privacy Policy — Forge</h1>
+  <p class="muted">Last updated: 2026-06-23</p>
+
+  <h2>Summary</h2>
+  <p>Forge ("the Extension") provides developer utilities (Base64, JSON, UUID, QR Code, Regex, and more)
+  entirely within your local browser. <strong>We do not collect, transmit, or store any user data on
+  external servers.</strong></p>
+
+  <h2>Data Collection</h2>
+  <p>The Extension does <strong>not</strong> collect personal information, browsing history, website
+  content, analytics, telemetry, cookies, or tracking identifiers.</p>
+
+  <h2>Local Storage</h2>
+  <p>The Extension uses the browser's <code>chrome.storage.local</code> API solely to persist your theme
+  preference (dark / light) and your favorited tools list. This data never leaves your device and is
+  automatically removed when you uninstall the Extension.</p>
+
+  <h2>Permissions</h2>
+  <table>
+    <thead><tr><th>Permission</th><th>Reason</th></tr></thead>
+    <tbody><tr><td><code>storage</code></td><td>Save theme preference and favorites locally</td></tr></tbody>
+  </table>
+  <p>No other permissions are requested. The Extension does not access your tabs, browsing data, or
+  network traffic.</p>
+
+  <h2>Third-Party Services</h2>
+  <p>The Extension makes <strong>no network requests</strong>. All encoding, hashing, formatting, and
+  generation happens locally in your browser using bundled JavaScript libraries.</p>
+
+  <h2>Contact</h2>
+  <p>If you have questions about this policy, please open an issue on the project's GitHub repository.</p>
+</body>
+</html>
